@@ -38,6 +38,20 @@ function progressBar(pct, intensity) {
   return bar + RESET;
 }
 
+// Effort levels, lowest to highest, drawn as a rising signal meter: ▁▂▄▆█
+const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
+const EFFORT_GLYPHS = ['▁', '▂', '▄', '▆', '█'];
+
+function effortMeter(level) {
+  const idx = EFFORT_LEVELS.indexOf(level);
+  if (idx === -1) return `${DIM}${level}${RESET}`; // unknown future level: label only
+  const color = intensityColor(idx * 25);
+  const lit = EFFORT_GLYPHS.slice(0, idx + 1).join('');
+  const unlit = EFFORT_GLYPHS.slice(idx + 1).join('');
+  const track = unlit ? `${TRACK}${unlit}` : '';
+  return `${color}${lit}${track}${RESET} ${color}${level}${RESET}`;
+}
+
 function shortDuration(seconds) {
   if (seconds <= 0) return '0s';
   const total = Math.floor(seconds);
@@ -66,6 +80,7 @@ export function render(input, usage) {
 
   // ── Parse input ────────────────────────────────────────────
   const model = input?.model?.display_name || '?';
+  const effort = input?.effort?.level; // absent when the model doesn't support effort
   const rawCtxSize = input?.context_window?.context_window_size || 200_000;
   const linesAdded = input?.cost?.total_lines_added || 0;
   const linesRemoved = input?.cost?.total_lines_removed || 0;
@@ -83,7 +98,8 @@ export function render(input, usage) {
 
   // ── LINE 1: Model & Context ────────────────────────────────
   const bar1 = progressBar(pct, ctxIntensity);
-  const line1 = `${BRAND}${model}${RESET}${SEP}${DIM}${usedFmt}/${totalFmt}${RESET} [${bar1}] ${ctxIntensity}${pct}%${RESET}`;
+  const effortPart = typeof effort === 'string' && effort ? ` ${effortMeter(effort)}` : '';
+  const line1 = `${BRAND}${model}${RESET}${effortPart}${SEP}${DIM}${usedFmt}/${totalFmt}${RESET} [${bar1}] ${ctxIntensity}${pct}%${RESET}`;
 
   // ── LINE 2: Session / Usage ────────────────────────────────
   let line2;

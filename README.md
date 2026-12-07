@@ -6,7 +6,7 @@
 A statusline for Claude Code. Shows context usage, session limits, and git info — right in your terminal.
 
 ```
-Opus 4.6 │ 87k/167k [█████░░░░░] 52%
+Opus 4.6 ▁▂▄▆█ high │ 87k/167k [█████░░░░░] 52%
 Session │ [██░░░░░░░░] 19% │ 4h 31m
 𖠰 status │ ⎇ feat/status │ +253 -33
 ```
@@ -61,7 +61,7 @@ Add to your Claude Code settings (`~/.claude/settings.json`):
 
 | Line | Info |
 |------|------|
-| **Context** | Model name, token usage (used/total), fill percentage with progress bar |
+| **Context** | Model name, reasoning effort meter (`low` → `max`, when the model supports it), token usage (used/total), fill percentage with progress bar |
 | **Session** | 5-hour rate-limit window usage with time remaining |
 | **Git** | Branch name, lines added/removed, worktree indicator |
 
